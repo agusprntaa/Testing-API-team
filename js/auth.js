@@ -1,6 +1,4 @@
-// =======================
-// 👁 SHOW / HIDE PASSWORD
-// =======================
+//show password
 const toggleButtons = document.querySelectorAll(".togglePass");
 
 toggleButtons.forEach((button) => {
@@ -15,10 +13,7 @@ toggleButtons.forEach((button) => {
     });
 });
 
-
-// =======================
-// 🔐 LOGIN
-// =======================
+//login
 const loginForm = document.querySelector("#loginForm");
 
 loginForm.addEventListener("submit", async function (e) {
@@ -28,7 +23,7 @@ loginForm.addEventListener("submit", async function (e) {
     const password = document.querySelector("#loginPass").value.trim();
     const msg = document.querySelector("#loginMsg");
 
-    // VALIDASI
+
     if (!username || !password) {
         msg.innerText = "Isi semua field";
         msg.style.color = "red";
@@ -41,19 +36,21 @@ loginForm.addEventListener("submit", async function (e) {
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ username, password })
+            body: JSON.stringify({
+                email: username,
+                password: password
+            })
         });
 
         const data = await response.json();
 
-        if (data.status === "success") {
+        if (data.token) {
             msg.innerText = "Login berhasil!";
             msg.style.color = "green";
 
-            // simpan token
+//token
             localStorage.setItem("token", data.token);
 
-            // redirect ke homepage
             setTimeout(() => {
                 window.location.href = "index.html";
             }, 1000);
@@ -69,10 +66,7 @@ loginForm.addEventListener("submit", async function (e) {
     }
 });
 
-
-// =======================
-// 📝 REGISTER
-// =======================
+//register
 const registerForm = document.querySelector("#registerForm");
 
 registerForm.addEventListener("submit", async function (e) {
@@ -84,39 +78,42 @@ registerForm.addEventListener("submit", async function (e) {
     const confirmPassword = document.querySelector("#regConfirm").value.trim();
     const msg = document.querySelector("#regMsg");
 
-    // VALIDASI KOSONG
     if (!email || !username || !password || !confirmPassword) {
         msg.innerText = "Isi semua field";
         msg.style.color = "red";
         return;
     }
 
-    // VALIDASI PANJANG PASSWORD
+
     if (password.length < 6) {
         msg.innerText = "Password minimal 6 karakter";
         msg.style.color = "orange";
         return;
     }
 
-    // VALIDASI PASSWORD SAMA
     if (password !== confirmPassword) {
         msg.innerText = "Password tidak sama";
         msg.style.color = "red";
         return;
     }
-
+//regis
     try {
         const response = await fetch("http://localhost:8080/register", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ email, username, password })
+            body: JSON.stringify({
+                name: username,
+                email: email,
+                password: password,
+                confirm_password: confirmPassword
+            })
         });
 
         const data = await response.json();
 
-        if (data.status === "success") {
+        if (data.message) {
             msg.innerText = "Register berhasil!";
             msg.style.color = "green";
         } else {
